@@ -3,11 +3,12 @@ package mii
 import (
 	"bytes"
 	"encoding/hex"
-	"github.com/gin-gonic/gin"
-	"github.com/kaitai-io/kaitai_struct_go_runtime/kaitai"
 	"log"
 	"net/http"
 	"reflect"
+
+	"github.com/gin-gonic/gin"
+	"github.com/kaitai-io/kaitai_struct_go_runtime/kaitai"
 )
 
 const (
@@ -36,14 +37,18 @@ This is kept for compatibility reasons.
 
 func Studio(c *gin.Context) {
 	inputType := c.PostForm("platform")
-	inputData, _ := c.FormFile("data")
-
-	f, err := inputData.Open()
-	defer f.Close()
+	inputData, err := c.FormFile("data")
 	if err != nil {
 		c.JSON(400, MiiError)
 		return
 	}
+
+	f, err := inputData.Open()
+	if err != nil {
+		c.JSON(400, MiiError)
+		return
+	}
+	defer f.Close()
 
 	var mii any
 
